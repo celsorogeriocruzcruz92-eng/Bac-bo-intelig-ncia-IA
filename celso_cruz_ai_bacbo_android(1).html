@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#07111f">
+<title>CELSO CRUZ AI BAC BO</title>
+<style>
+:root{--bg:#07111f;--panel:#101e30;--line:#263950;--muted:#91a4bb;--blue:#3289ff;--red:#f05252;--gold:#f3bd4b;--green:#35c98a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1b30,#050a12 70%);color:#edf4ff;font-family:Arial, sans-serif}
+header{padding:20px 16px 14px;text-align:center;border-bottom:1px solid var(--line);background:#081525}
+.logo{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:bold}.brand{font-size:23px;font-weight:900;margin:7px 0}.sub{font-size:11px;color:var(--muted)}
+main{max-width:850px;margin:auto;padding:14px;display:grid;gap:13px}
+.card{background:rgba(16,30,48,.96);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 24px #0004}
+h2{font-size:14px;margin:0 0 12px;color:#dceaff;letter-spacing:.5px}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
+button{border:0;border-radius:11px;padding:12px 13px;font-weight:bold;color:white;background:#29415f;font-size:13px;min-height:43px}
+button:active{transform:scale(.98)}button.primary{background:linear-gradient(120deg,#176fe0,#2853bd)}button.stop{background:#75343b}button.gold{background:#85631f}button:disabled{opacity:.45}
+.status{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.5}.live{color:var(--green);font-weight:bold}
+video{width:100%;max-height:240px;object-fit:contain;background:#02060b;border-radius:10px;margin-top:10px}
+.signal{border-radius:14px;padding:17px;text-align:center;background:#17283c;border:1px solid var(--line)}
+.signal strong{display:block;font-size:27px;letter-spacing:1px}.signal small{color:var(--muted)}
+.blue{color:#6bb0ff}.red{color:#ff7777}.goldtxt{color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#0a1727;border-radius:11px;padding:11px;text-align:center}.stat b{display:block;font-size:22px}.stat span{font-size:10px;color:var(--muted)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:20px;padding:6px 9px;font-size:11px;color:var(--muted)}
+.history{display:flex;flex-wrap:wrap;gap:7px;min-height:35px}.dot{width:25px;height:25px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;color:#06101d}
+.dot.B{background:#438ff4}.dot.R{background:#ed5555}.dot.T{background:#f3bd4b}
+input{width:100%;background:#071321;border:1px solid var(--line);color:white;padding:11px;border-radius:9px}
+.note{font-size:11px;color:var(--muted);line-height:1.55}.warning{color:#ffd27a}
+footer{text-align:center;color:#70849d;font-size:10px;padding:8px 15px 25px}
+canvas{display:none}
+@media(min-width:650px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="logo">SISTEMA DE ANÁLISE</div><div class="brand">CELSO CRUZ AI <span class="goldtxt">BAC BO</span></div><div class="sub">SCREEN SCANNER • ANDROID • MODO AUTOMÁTICO</div></header>
+<main>
+<section class="card wide">
+<h2>01 / CAPTURA DO ECRÃ</h2>
+<div class="row"><button class="primary" id="start">▶ INICIAR CAPTURA</button><button class="stop" id="stop" disabled>■ PARAR</button></div>
+<video id="video" autoplay muted playsinline></video>
+<div class="status" id="screenStatus">A captura ainda não foi iniciada. Toque em “Iniciar captura” e escolha a janela ou ecrã do jogo.</div>
+<div class="note warning">A captura funciona enquanto esta página estiver aberta e o Android/Chrome permitir partilha do ecrã. Não contorna proteções do site.</div>
+</section>
+
+<section class="card">
+<h2>02 / SINAL DO ANALISADOR</h2>
+<div class="signal"><small>LEITURA ESTATÍSTICA — NÃO É PREVISÃO</small><strong id="signal">AGUARDAR</strong><small id="signalReason">Introduza resultados para começar a análise.</small></div>
+<div class="pills" style="margin-top:10px"><span class="pill" id="confidence">Dados insuficientes</span><span class="pill" id="streak">Sequência: —</span></div>
+</section>
+
+<section class="card">
+<h2>03 / ESTATÍSTICAS</h2>
+<div class="stats">
+<div class="stat"><b class="blue" id="blueCount">0</b><span>AZUL TOTAL</span></div>
+<div class="stat"><b class="red" id="redCount">0</b><span>VERMELHO TOTAL</span></div>
+<div class="stat"><b id="totalCount">0</b><span>REGISTOS</span></div>
+</div>
+<div class="stats" style="margin-top:8px">
+<div class="stat"><b id="last5">—</b><span>ÚLTIMOS 5</span></div>
+<div class="stat"><b id="last10">—</b><span>ÚLTIMOS 10</span></div>
+<div class="stat"><b id="last20">—</b><span>ÚLTIMOS 20</span></div>
+</div>
+</section>
+
+<section class="card wide">
+<h2>04 / RESULTADOS DETETADOS</h2>
+<div class="row">
+<button style="background:#174f91" id="addB">+ AZUL</button>
+<button style="background:#8b3038" id="addR">+ VERMELHO</button>
+<button class="gold" id="undo">↶ DESFAZER</button>
+</div>
+<div class="status" id="scanStatus">O scanner procura círculos azuis e vermelhos no ecrã partilhado. Confirme os resultados no histórico.</div>
+<div class="history" id="history"></div>
+<div class="row" style="margin-top:12px"><button id="export">EXPORTAR CSV</button><button id="clear">LIMPAR HISTÓRICO</button></div>
+</section>
+
+<section class="card">
+<h2>05 / REGRAS DE ANÁLISE</h2>
+<p class="note">• Frequência dos últimos 5, 10 e 20 resultados.<br>• Deteção de sequências consecutivas.<br>• Identificação de alternância.<br>• Comparação da frequência recente com o histórico.<br>• “AGUARDAR” quando existem poucos dados ou sinais contraditórios.</p>
+</section>
+<section class="card">
+<h2>06 / CONTROLO DO SCANNER</h2>
+<label class="note"><input type="checkbox" id="autoAdd" checked style="width:auto;vertical-align:middle"> Adicionar automaticamente círculos novos detetados</label>
+<p class="note">Se o scanner interpretar mal a grelha, desative esta opção e use os botões AZUL/VERMELHO. O reconhecimento visual depende do tamanho, contraste e desenho do placar.</p>
+</section>
+</main>
+<footer>CELSO CRUZ AI BAC BO • Ferramenta de registo e análise estatística. Não garante resultados nem lucros.</footer>
+<canvas id="canvas"></canvas>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+let results=[],stream=null,timer=null,lastSeen=new Set(),pending=new Map(),lastAutoAt=0;
+const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+function add(v,source='manual'){results.push(v);render();if(source==='screen')$('scanStatus').textContent='Novo círculo '+(v==='B'?'AZUL':'VERMELHO')+' registado pelo scanner. Confirme o histórico.'}
+function render(){
+ const b=results.filter(x=>x==='B').length,r=results.length-b;
+ $('blueCount').textContent=b;$('redCount').textContent=r;$('totalCount').textContent=results.length;
+ const hist=$('history');hist.innerHTML='';
+ results.slice(-100).forEach((v,i)=>{const d=document.createElement('span');d.className='dot '+v;d.textContent=v==='B'?'A':'V';d.title='Resultado '+(results.length-Math.min(results.length,100)+i+1);hist.appendChild(d)});
+ const freq=n=>{const a=results.slice(-n);if(!a.length)return '—';return Math.round(a.filter(x=>x==='B').length/a.length*100)+'% A'};
+ $('last5').textContent=freq(5);$('last10').textContent=freq(10);$('last20').textContent=freq(20);
+ analyze();
+}
+function analyze(){
+ const s=results.slice(-20),n=s.length;
+ if(n<8){$('signal').textContent='AGUARDAR';$('signal').className='';$('signalReason').textContent='Registe pelo menos 8 resultados para análise.';$('confidence').textContent='Dados insuficientes';$('streak').textContent='Sequência: —';return}
+ let streak=1;for(let i=s.length-1;i>0&&s[i]===s[i-1];i--)streak++;
+ const last=s[s.length-1],alt=s.length>=5&&s.slice(-5).every((v,i,a)=>i===0||v!==a[i-1]);
+ const b=s.filter(x=>x==='B').length,r=n-b,diff=Math.abs(b-r);
+ $('streak').textContent='Sequência: '+(last==='B'?'AZUL':'VERMELHO')+' × '+streak;
+ let signal='AGUARDAR',reason='Frequências próximas ou padrões contraditórios.';
+ // Only describe historical imbalance; never imply a predictive edge.
+ if(n>=12&&diff>=4){signal='HISTÓRICO '+(b>r?'AZUL':'VERMELHO');reason=(b>r?'Azul':'Vermelho')+' aparece mais nos últimos 20 registos; isto não prevê a próxima jogada.'}
+ else if(alt){signal='ALTERNÂNCIA';reason='Os últimos 5 resultados alternaram. A sequência pode terminar a qualquer momento.'}
+ $('signal').textContent=signal;$('signal').className=signal.includes('AZUL')?'blue':signal.includes('VERMELHO')?'red':'';
+ $('signalReason').textContent=reason;$('confidence').textContent=n+' registos analisados';
+}
+$('addB').onclick=()=>add('B');$('addR').onclick=()=>add('R');
+$('undo').onclick=()=>{results.pop();render()};
+$('clear').onclick=()=>{if(confirm('Apagar todo o histórico?')){results=[];lastSeen.clear();pending.clear();render()}};
+$('export').onclick=()=>{const csv='numero,resultado\\n'+results.map((v,i)=>(i+1)+','+(v==='B'?'AZUL':'VERMELHO')).join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='celso-cruz-bacbo-historico.csv';a.click();URL.revokeObjectURL(a.href)};
+$('start').onclick=async()=>{
+ try{
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)throw new Error('O navegador não disponibiliza captura de ecrã. Use Chrome atualizado e uma página HTTPS.');
+ stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false});
+ video.srcObject=stream;await video.play();$('start').disabled=true;$('stop').disabled=false;
+ $('screenStatus').innerHTML='<span class="live">● CAPTURA ATIVA</span> — mantenha o placar visível.';
+ stream.getVideoTracks()[0].addEventListener('ended',stop);
+ timer=setInterval(scan,1400);
+ }catch(e){$('screenStatus').textContent='Não foi possível iniciar: '+e.message}
+};
+function stop(){if(timer)clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('start').disabled=false;$('stop').disabled=true;$('screenStatus').textContent='Captura parada.'}
+$('stop').onclick=stop;
+function scan(){
+ if(!video.videoWidth||video.readyState<2)return;
+ const scale=Math.min(1,800/video.videoWidth),w=Math.round(video.videoWidth*scale),h=Math.round(video.videoHeight*scale);
+ canvas.width=w;canvas.height=h;ctx.drawImage(video,0,0,w,h);
+ const data=ctx.getImageData(0,0,w,h).data,total=w*h,mask=new Uint8Array(total),colors=new Uint8Array(total);
+ for(let i=0,p=0;i<data.length;i+=4,p++){
+  const r=data[i],g=data[i+1],b=data[i+2];
+  if(b>105&&b>r*1.25&&b>g*1.08){mask[p]=1;colors[p]=1}
+  else if(r>125&&r>g*1.25&&r>b*1.18){mask[p]=1;colors[p]=2}
+ }
+ const seen=new Uint8Array(total),found=[];
+ // Connected-component scan on colored pixels; small components are ignored.
+ for(let p=0;p<total;p++){
+  if(!mask[p]||seen[p])continue;
+  let stack=[p],minX=w,maxX=0,minY=h,maxY=0,count=0,blue=0,red=0;seen[p]=1;
+  while(stack.length){const q=stack.pop(),x=q%w,y=(q/w)|0;count++;if(colors[q]===1)blue++;else red++;
+   if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;const z=yy*w+xx;if(mask[z]&&!seen[z]){seen[z]=1;stack.push(z)}}
+  }
+  const bw=maxX-minX+1,bh=maxY-minY+1,ratio=bw/bh;
+  if(bw>=7&&bh>=7&&bw<=42&&bh<=42&&ratio>.62&&ratio<1.55&&count>=18){
+   const c=blue>red?'B':'R',cx=Math.round((minX+maxX)/2),cy=Math.round((minY+maxY)/2);
+   found.push({c,cx,cy,key:c+':'+Math.round(cx/5)+':'+Math.round(cy/5)});
+  }
+ }
+ // Require a newly observed marker to persist in two consecutive scans.
+ const now=new Set(found.map(o=>o.key));let fresh=0;
+ for(const o of found){
+  if(lastSeen.has(o.key)){pending.set(o.key,(pending.get(o.key)||0)+1);if(pending.get(o.key)===2&&$('autoAdd').checked&&Date.now()-lastAutoAt>1200){add(o.c,'screen');lastAutoAt=Date.now();fresh++}}
+  else pending.set(o.key,0);
+ }
+ for(const k of [...pending.keys()])if(!now.has(k))pending.delete(k);
+ lastSeen=now;
+ $('scanStatus').textContent='Scanner: '+found.length+' círculos candidatos encontrados ('+found.filter(o=>o.c==='B').length+' azuis, '+found.filter(o=>o.c==='R').length+' vermelhos). '+(fresh?'Novo resultado adicionado.':'A validar alterações…');
+}
+render();
+})();
+</script>
+</body>
+</html>
